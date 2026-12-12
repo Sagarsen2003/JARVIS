@@ -33,25 +33,96 @@ A modular, ultra-low latency Python desktop voice assistant for Windows 11/10 fe
 - [task_profiles.py](task_profiles.py) & [task_engine.py](task_engine.py) — Major-task budgets, ordered plans, saved execution results, and progress tracking
 - [model_routing.py](model_routing.py) — Model pools and quota-aware cooldowns for the conversation/task planner
 
-## Quick Start
+## Run on Your Own Machine
 
-1. Copy `.env.example` to `.env` and populate `GEMINI_API_KEY`, `FISH_API_KEY`, and `FISH_VOICE_ID`.
-2. Launch interactively (requests Windows Admin UAC unless `--no-admin` is passed):
-   ```powershell
-   .\.venv\Scripts\python.exe main.py
-   ```
-3. Boot silently into the Windows System Tray (say `"Wake up Jarvis"` to open the HUD, `"Go to sleep"` to hide back to tray):
-   ```powershell
-   .\.venv\Scripts\pythonw.exe main.py --minimized
-   ```
-4. Register silent elevated auto-start at Windows logon (`Jarvis_System_Core`):
-   ```powershell
-   powershell.exe -ExecutionPolicy Bypass -File .\setup_admin_autostart.ps1
-   ```
-5. Run the offline verification suite (mocked services/audio, temporary memory database):
-   ```powershell
-   .\.venv\Scripts\python.exe -B tests\run_offline.py
-   ```
+### Prerequisites
+
+- **OS:** Windows 10 or Windows 11
+- **Python:** Python 3.11+ (tested on Python 3.13)
+- **Hardware:** Working microphone and audio output device
+- **Optional:** [Blender](https://www.blender.org/download/) installed (auto-detected, or set `BLENDER_EXECUTABLE` in `.env`) for 3D `.blend` scene generation
+
+### 1. Clone & Install Dependencies
+
+Open PowerShell in your preferred workspace folder:
+
+```powershell
+git clone https://github.com/Sagarsen2003/JARVIS.git
+cd JARVIS
+
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### 2. Configure `.env`
+
+Copy `.env.example` to `.env`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open `.env` and fill in your API keys:
+
+| Variable | Purpose | Required? |
+| :--- | :--- | :--- |
+| `GROQ_API_KEY` | Ultra-fast LLM routing (`qwen/qwen3.8-27b`) + `whisper-large-v3-turbo` STT | Recommended (falls back to Gemini + Google Speech if blank) |
+| `GEMINI_API_KEY` | Gemini Smart Multi-Model Router (`gemini-3.5-flash-lite` / `3.6-flash` / spatial & vision) | Recommended (configure at least `GROQ_API_KEY` or `GEMINI_API_KEY`) |
+| `FISH_API_KEY` & `FISH_VOICE_ID` | Real-time Fish Audio PCM voice streaming | Optional (automatically falls back to `edge-tts` `en-GB-RyanNeural`) |
+| `BLENDER_EXECUTABLE` | Custom path to `blender.exe` | Optional (auto-detected on Windows) |
+| `EMAIL_ACCOUNTS` | JSON array for multi-account IMAP/SMTP reading & sending | Optional |
+
+### 3. Launch J.A.R.V.I.S.
+
+- **Standard interactive launch (with Administrator privileges via UAC prompt):**
+  ```powershell
+  .\launch_jarvis.bat
+  ```
+  *(Or run `.\.venv\Scripts\python.exe main.py` directly from PowerShell.)*
+
+- **Launch without Administrator prompt (standard user mode):**
+  ```powershell
+  .\.venv\Scripts\python.exe main.py --no-admin
+  ```
+
+- **HUD visual check only (disables continuous mic standby loop):**
+  ```powershell
+  .\test_hud.bat
+  ```
+
+- **Silent Windows System Tray boot (runs in background listening for `"Wake up Jarvis"`):**
+  ```powershell
+  .\.venv\Scripts\pythonw.exe main.py --minimized
+  ```
+
+- **Optional: Auto-start elevated in System Tray at Windows logon:**
+  ```powershell
+  powershell.exe -ExecutionPolicy Bypass -File .\setup_admin_autostart.ps1
+  ```
+  *(Creates Windows Scheduled Task `Jarvis_System_Core` running `pythonw.exe main.py --minimized` at logon.)*
+
+- **Verify your setup offline (mocked cloud APIs & temporary databases):**
+  ```powershell
+  .\.venv\Scripts\python.exe -B tests\run_offline.py
+  ```
+
+## How to Use J.A.R.V.I.S.
+
+Once the HUD launches, you can speak directly (**Direct Voice** mode — no wake word needed) or type into the command deck input bar at the bottom:
+
+- **HUD Controls:**
+  - **TALK** — Interrupt active speech and immediately listen for one command.
+  - **DIRECT VOICE / WAKE: JARVIS** — Switch between always-listening direct commands and requiring `"Jarvis"` / `"Hey Jarvis"`.
+  - **MIC** — Mute or unmute continuous microphone capture.
+  - **HALT** — Cancel active/queued commands and stop voice output.
+  - **ORB MODE / DECK** — Toggle between the full telemetry Command Deck and the compact always-on-top Floating Orb.
+  - **Close (`✕`) / `"Go to sleep"`** — Freezes the HUD into the Windows System Tray (`J` icon); say **"Wake up Jarvis"** or double-click the tray icon to restore.
+
+- **Example Commands to Try:**
+  - **Instant Local Fast-Path (`< 5 ms`):** *"Open Chrome"*, *"Close Notepad"*, *"Play synthwave mix on YouTube"*, *"Set volume to 40"*, *"Mute"*, *"Set brightness to 70"*, *"Take a screenshot"*, *"What time is it?"*, *"Check battery"*
+  - **Desktop, Screen & Blender 3D:** *"Analyze what is on my screen"*, *"Find UI coordinates for the Save button"*, *"Create a glowing cyan spacecraft scene in Blender"*
+  - **System, Files, Notes & Email:** *"Give me a system health brief"*, *"Organize my Downloads folder"*, *"Remember that my workspace is D:\\Projects"*, *"List my email accounts"*, *"Major task: inspect my script, fix bugs, and run tests"*
 
 ## Response time and controls
 
