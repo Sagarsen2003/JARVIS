@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. // Holographic Command Deck</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="mode-deck state-standby">
+  <!-- Blueprint Ambient Backdrop & Vignette -->
+  <div class="hud-backdrop" aria-hidden="true">
+    <div class="blueprint-grid"></div>
+    <div class="blueprint-subgrid"></div>
+    <div class="scanline-overlay"></div>
+    <div class="corner-reticle tl"></div>
+    <div class="corner-reticle tr"></div>
+    <div class="corner-reticle bl"></div>
+    <div class="corner-reticle br"></div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- FULL COMMAND DECK MODE                                                  -->
+  <!-- ======================================================================= -->
+  <div id="deck-shell" class="deck-shell">
+    <!-- HEADER -->
+    <header class="hud-header" data-drag-handle="true">
+      <div class="header-left" data-drag-handle="true">
+        <div class="brand-lockup">
+          <div class="brand-row">
+            <span class="brand-hex">◈</span>
+            <h1 class="brand-title">JARVIS</h1>
+            <span class="brand-tag">MK-VII // CO-PILOT HUD</span>
+          </div>
+          <div class="brand-underline">
+            <span class="underline-core"></span>
+            <span class="underline-node"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-center" data-drag-handle="true">
+        <div class="telemetry-clock" id="hud-clock">--:--:--</div>
+        <div class="hud-subcaption" id="active-window-label">ACTIVE FOCUS: DESKTOP</div>
+      </div>
+
+      <div class="header-right">
+        <div class="status-pill" id="header-status-pill">
+          <span class="status-dot"></span>
+          <span id="header-status-text">VOICE ONLY</span>
+        </div>
+
+        <button class="hud-btn" id="btn-wake-mode" title="Toggle Direct Voice vs Wake Word">
+          <span id="btn-wake-label">DIRECT VOICE</span>
+        </button>
+
+        <button class="hud-btn hud-btn-listen" id="btn-listen-now" title="Speak Command Now (Push-to-Talk)">
+          <svg viewBox="0 0 24 24" class="btn-icon"><circle cx="12" cy="12" r="5"/></svg>
+          <span>TALK</span>
+        </button>
+
+        <button class="hud-btn" id="btn-mic-toggle" title="Toggle Microphone">
+          <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+          <span id="btn-mic-label">MIC</span>
+        </button>
+
+        <button class="hud-btn" id="btn-stop-audio" title="Cancel commands and stop speech">
+          <svg viewBox="0 0 24 24" class="btn-icon"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+          <span>HALT</span>
+        </button>
+
+        <button class="hud-btn hud-btn-accent" id="btn-toggle-orb" title="Switch to Compact Floating Orb Mode">
+          <svg viewBox="0 0 24 24" class="btn-icon"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>ORB MODE</span>
+        </button>
+
+        <button class="hud-icon-btn" id="btn-minimize" title="Minimize">─</button>
+        <button class="hud-icon-btn hud-icon-danger" id="btn-close" title="Close HUD">✕</button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN GRID -->
+    <main class="hud-grid">
+      <!-- LEFT COLUMN (3 CHAMFERED CARDS) -->
+      <section class="hud-col hud-col-left">
+        <!-- 1. CPU CARD -->
+        <article class="chamfer-card" id="card-cpu">
+          <div class="card-border-glow"></div>
+          <div class="card-inner">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <svg class="card-icon" viewBox="0 0 24 24"><path d="M9 2v2H7v2H5v2H3v2h2v4H3v2h2v2h2v2h2v2h2v-2h4v2h2v-2h2v-2h2v-2h2v-2h-2v-4h2V8h-2V6h-2V4h-2V2h-2v2h-4V2H9zm-2 6h10v8H7V8zm2 2v4h6v-4H9z"/></svg>
+                <span class="card-title">CPU</span>
+              </div>
+              <span class="card-badge" id="cpu-cores">-- CORES</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-value" id="cpu-pct">0.0<span class="unit">%</span></span>
+              <span class="metric-sub" id="cpu-ghz">0.00 GHz</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="cpu-bar" style="width: 0%"></div>
+            </div>
+            <div class="card-foot">
+              <span>CORE LOAD</span>
+              <span id="cpu-clock-label">CLOCK // LIVE</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. GPU CARD -->
+        <article class="chamfer-card" id="card-gpu">
+          <div class="card-border-glow"></div>
+          <div class="card-inner">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <svg class="card-icon" viewBox="0 0 24 24"><path d="M2 7h2v10H2V7zm3-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5V6zm3 3v6h5V9H8zm7 1.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
+                <span class="card-title">GPU</span>
+              </div>
+              <span class="card-badge" id="gpu-name">DETECTING</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-value" id="gpu-pct">0.0<span class="unit">%</span></span>
+              <span class="metric-sub" id="gpu-vram">0.0 / 0.0 GB</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="gpu-bar" style="width: 0%"></div>
+            </div>
+            <div class="card-foot">
+              <span>VRAM ALLOCATION</span>
+              <span id="gpu-status-label">CUDA // ACTIVE</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. MEMORY CARD -->
+        <article class="chamfer-card" id="card-memory">
+          <div class="card-border-glow"></div>
+          <div class="card-inner">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <svg class="card-icon" viewBox="0 0 24 24"><path d="M3 7h18v10H3V7zm2 2v6h2V9H5zm4 0v6h2V9H9zm4 0v6h2V9h-2zm4 0v6h2V9h-2zm-9 9h2v2H8v-2zm6 0h2v2h-2v-2z"/></svg>
+                <span class="card-title">MEMORY</span>
+              </div>
+              <span class="card-badge" id="mem-avail">-- GB FREE</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-value" id="mem-pct">0.0<span class="unit">%</span></span>
+              <span class="metric-sub" id="mem-gb">0.0 / 0.0 GB</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="mem-bar" style="width: 0%"></div>
+            </div>
+            <div class="card-foot">
+              <span>PHYSICAL RAM</span>
+              <span id="mem-status-label">NOMINAL</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- CENTER INTERACTIVE CORE -->
+      <section class="hud-center-core">
+        <!-- Multi-Ring Rotating Holographic Arc Reactor -->
+        <div class="reactor-stage">
+          <div class="reactor-halo"></div>
+          <svg class="reactor-svg" viewBox="0 0 360 360">
+            <defs>
+              <filter id="glow-cyan" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+              <filter id="glow-amber" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Outer thin radar ticks -->
+            <g class="ring-outer-ticks">
+              <circle cx="180" cy="180" r="164" fill="none" stroke="rgba(0,240,255,0.2)" stroke-width="1" stroke-dasharray="2 8"/>
+              <circle cx="180" cy="180" r="154" fill="none" stroke="rgba(0,240,255,0.35)" stroke-width="1.5" stroke-dasharray="28 14 6 14"/>
+            </g>
+
+            <!-- Cyan primary segmented ring -->
+            <g class="ring-cyan-main" filter="url(#glow-cyan)">
+              <circle cx="180" cy="180" r="136" fill="none" stroke="#00F0FF" stroke-width="3.5" stroke-dasharray="72 22 20 22"/>
+              <circle cx="180" cy="180" r="126" fill="none" stroke="rgba(0,240,255,0.45)" stroke-width="1.5" stroke-dasharray="12 10"/>
+            </g>
+
+            <!-- Orange/Amber accent arcs (#FF9900) -->
+            <g class="ring-amber-accent" filter="url(#glow-amber)">
+              <circle cx="180" cy="180" r="112" fill="none" stroke="#FF9900" stroke-width="3" stroke-dasharray="48 64 26 88"/>
+              <circle cx="180" cy="180" r="103" fill="none" stroke="rgba(255,153,0,0.5)" stroke-width="1.2" stroke-dasharray="8 16"/>
+            </g>
+
+            <!-- Inner fast technical rotor -->
+            <g class="ring-inner-rotor" filter="url(#glow-cyan)">
+              <circle cx="180" cy="180" r="88" fill="none" stroke="#00F0FF" stroke-width="2.5" stroke-dasharray="32 16 8 16"/>
+              <circle cx="180" cy="180" r="72" fill="none" stroke="rgba(0,240,255,0.7)" stroke-width="1.5" stroke-dasharray="4 6"/>
+            </g>
+
+            <!-- Core Reactor Heart -->
+            <circle cx="180" cy="180" r="52" fill="rgba(0, 240, 255, 0.08)" stroke="#00F0FF" stroke-width="2" filter="url(#glow-cyan)"/>
+            <circle class="core-pulse-ring" cx="180" cy="180" r="38" fill="rgba(0, 240, 255, 0.14)" stroke="#FF9900" stroke-width="1.5" stroke-dasharray="16 8"/>
+            <polygon class="core-hex" points="180,152 204,166 204,194 180,208 156,194 156,166" fill="rgba(0,240,255,0.22)" stroke="#00F0FF" stroke-width="2" filter="url(#glow-cyan)"/>
+          </svg>
+          <div class="reactor-center-badge">
+            <span class="reactor-core-glyph">J</span>
+            <span class="reactor-core-sub">AI</span>
+          </div>
+        </div>
+
+        <!-- Dynamic State Label -->
+        <div class="core-state-block">
+          <div class="core-state-label" id="core-state-label">STANDBY</div>
+          <div class="core-transcript" id="core-transcript">Standby voice active — speak any command directly...</div>
+          <details class="task-progress" id="task-progress" hidden>
+            <summary id="task-progress-label">Major task</summary>
+            <ol id="task-progress-steps"></ol>
+          </details>
+        </div>
+
+        <!-- Live Symmetric Cyan Audio Frequency Visualizer Waveform -->
+        <div class="waveform-panel">
+          <canvas id="waveform-canvas" width="460" height="84"></canvas>
+        </div>
+
+        <!-- Input / Voice Readiness Row -->
+        <div class="core-io-status">
+          <div class="io-badge" id="io-mic-badge">
+            <svg viewBox="0 0 24 24" class="io-icon"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+            <span id="io-mic-text">INPUT ACTIVE</span>
+          </div>
+          <div class="io-divider"></div>
+          <div class="io-badge" id="io-voice-badge">
+            <svg viewBox="0 0 24 24" class="io-icon"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            <span id="io-voice-text">VOICE READY</span>
+          </div>
+        </div>
+
+        <!-- Proactive Suggestion Chips (2-3 clickable holographic pills) -->
+        <div class="advisor-chips" id="advisor-chips">
+          <button class="chip-pill" data-prompt="Summarize my unread priority emails">Summarize 3 Unread Emails</button>
+          <button class="chip-pill" data-prompt="Run a live system optimization check">Optimize System Telemetry</button>
+          <button class="chip-pill" data-prompt="Analyze what is currently on my screen">Analyze Screen Context</button>
+        </div>
+
+        <!-- Safety Tier-2 Confirmation Overlay Banner (Hidden unless awaiting confirm) -->
+        <div class="safety-banner hidden" id="safety-banner">
+          <div class="safety-detail" id="safety-detail">Yes or no?</div>
+          <div class="safety-actions">
+            <button class="safety-btn safety-confirm" id="btn-safety-confirm">YES</button>
+            <button class="safety-btn safety-cancel" id="btn-safety-cancel">NO</button>
+          </div>
+        </div>
+
+        <!-- Sleek Direct Command Input -->
+        <form class="command-bar" id="command-form">
+          <span class="command-prompt">&gt;_</span>
+          <input type="text" id="command-input" class="command-input" placeholder="Issue command to JARVIS (or say 'Jarvis')..." autocomplete="off" />
+          <button type="submit" class="command-send">EXECUTE</button>
+        </form>
+      </section>
+
+      <!-- RIGHT COLUMN (3 CHAMFERED CARDS) -->
+      <section class="hud-col hud-col-right">
+        <!-- 1. STORAGE CARD -->
+        <article class="chamfer-card" id="card-storage">
+          <div class="card-border-glow"></div>
+          <div class="card-inner">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <svg class="card-icon" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm0 8h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zm13-6a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm0 8a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>
+                <span class="card-title">STORAGE</span>
+              </div>
+              <span class="card-badge" id="storage-drive">C: + D:</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-value" id="storage-pct">0.0<span class="unit">%</span></span>
+              <span class="metric-sub" id="storage-gb">0 / 0 GB</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="storage-bar" style="width: 0%"></div>
+            </div>
+            <div class="card-foot">
+              <span id="storage-read">R: 0.0 MB/s</span>
+              <span id="storage-write">W: 0.0 MB/s</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. NETWORK CARD -->
+        <article class="chamfer-card" id="card-network">
+          <div class="card-border-glow"></div>
+          <div class="card-inner">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <svg class="card-icon" viewBox="0 0 24 24"><path d="M12 4C7.3 4 3.1 5.9 0 9l2.1 2.1C4.7 8.5 8.2 7 12 7s7.3 1.5 9.9 4.1L24 9c-3.1-3.1-7.3-5-12-5zm0 6c-3 0-5.8 1.2-7.8 3.2l2.1 2.1C7.8 13.9 9.8 13 12 13s4.2.9 5.7 2.3l2.1-2.1C17.8 11.2 15 10 12 10zm0 6c-1.4 0-2.7.6-3.6 1.5L12 21l3.6-3.5C14.7 16.6 13.4 16 12 16z"/></svg>
+                <span class="card-title">NETWORK</span>
+              </div>
+              <span class="card-badge badge-connected" id="net-status">CONNECTED</span>
+            </div>
+            <div class="net-rates-row">
+              <div class="net-rate">
+                <span class="net-dir">▼ DOWN</span>
+                <span class="net-val" id="net-down">0.00 <small>MB/s</small></span>
+              </div>
+              <div class="net-rate">
+                <span class="net-dir">▲ UP</span>
+                <span class="net-val" id="net-up">0.00 <small>MB/s</small></span>
+              </div>
+            </div>
+            <div class="signal-segments" id="net-segments">
+              <span class="seg active"></span>
+              <span class="seg active"></span>
+              <span class="seg active"></span>
+              <span class="seg active"></span>
+              <span class="seg active"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+            </div>
+            <div class="card-foot">
+              <span id="net-iface">INTERFACE // AUTO</span>
+              <span id="net-ip">LOCAL LINK</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. THERMALS CARD -->
+        <article class="chamfer-card" id="card-thermals">
+          <div class="card-border-glow"></div>
+          <div class="card-inner">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <svg class="card-icon" viewBox="0 0 24 24"><path d="M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0zM12 4a1 1 0 0 1 1 1v3h-2V5a1 1 0 0 1 1-1z"/></svg>
+                <span class="card-title">THERMALS</span>
+              </div>
+              <span class="card-badge" id="fan-rpm">FAN: -- RPM</span>
+            </div>
+            <div class="thermal-readouts">
+              <div class="thermal-box">
+                <span class="thermal-lbl">CPU TEMP</span>
+                <span class="thermal-num" id="temp-cpu">-- °C</span>
+              </div>
+              <div class="thermal-box">
+                <span class="thermal-lbl">GPU TEMP</span>
+                <span class="thermal-num" id="temp-gpu">-- °C</span>
+              </div>
+            </div>
+            <div class="thermal-scale-wrap">
+              <div class="thermal-scale-labels">
+                <span>20°C</span>
+                <span>60°C</span>
+                <span>100°C</span>
+              </div>
+              <div class="thermal-scale-track">
+                <div class="thermal-scale-fill" id="thermal-bar" style="width: 35%"></div>
+                <div class="thermal-marker" id="thermal-marker" style="left: 35%"></div>
+              </div>
+            </div>
+            <div class="card-foot">
+              <span>THERMAL ENVELOPE</span>
+              <span id="thermal-status">NOMINAL</span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- BOTTOM TELEMETRY STRIP -->
+    <footer class="hud-footer">
+      <div class="footer-metrics">
+        <div class="footer-item">
+          <span class="f-label">BATTERY</span>
+          <span class="f-value" id="foot-battery">--% // CHECKING</span>
+        </div>
+        <div class="footer-sep">│</div>
+        <div class="footer-item">
+          <span class="f-label">UPTIME</span>
+          <span class="f-value" id="foot-uptime">00:00:00</span>
+        </div>
+        <div class="footer-sep">│</div>
+        <div class="footer-item">
+          <span class="f-label">PROCESSES</span>
+          <span class="f-value" id="foot-procs">0</span>
+        </div>
+      </div>
+
+      <div class="footer-ticker-wrap">
+        <span class="ticker-prefix">SYS //</span>
+        <span class="ticker-text" id="foot-ticker">INITIALIZING TELEMETRY &amp; VOICESTUDIO LINK...</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- COMPACT FLOATING ORB MODE                                               -->
+  <!-- ======================================================================= -->
+  <div id="orb-shell" class="orb-shell hidden" data-drag-handle="true">
+    <div class="orb-drag-zone" data-drag-handle="true">
+      <svg class="orb-svg" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="90" fill="rgba(3,13,20,0.88)" stroke="rgba(0,240,255,0.4)" stroke-width="1.5"/>
+        <g class="ring-cyan-main">
+          <circle cx="100" cy="100" r="80" fill="none" stroke="#00F0FF" stroke-width="3" stroke-dasharray="44 16 14 16"/>
+        </g>
+        <g class="ring-amber-accent">
+          <circle cx="100" cy="100" r="64" fill="none" stroke="#FF9900" stroke-width="2.5" stroke-dasharray="32 42 18 48"/>
+        </g>
+        <g class="ring-inner-rotor">
+          <circle cx="100" cy="100" r="48" fill="none" stroke="#00F0FF" stroke-width="2" stroke-dasharray="18 10"/>
+        </g>
+        <circle cx="100" cy="100" r="28" fill="rgba(0,240,255,0.16)" stroke="#00F0FF" stroke-width="2"/>
+      </svg>
+      <div class="orb-core-text">
+        <span class="orb-title">JARVIS</span>
+        <span class="orb-state" id="orb-state-label">STANDBY</span>
+      </div>
+    </div>
+    <canvas id="orb-waveform-canvas" width="180" height="30"></canvas>
+    <div class="orb-controls">
+      <button class="orb-btn orb-btn-listen" id="btn-orb-listen" title="Speak Now">TALK</button>
+      <button class="orb-btn" id="btn-orb-mic" title="Toggle Mic">MIC</button>
+      <button class="orb-btn" id="btn-orb-stop" title="Cancel commands and stop speech">STOP</button>
+      <button class="orb-btn orb-btn-primary" id="btn-toggle-deck" title="Expand Full Command Deck">DECK</button>
+    </div>
+  </div>
+
+  <script src="hud.js"></script>
+</body>
+</html>
