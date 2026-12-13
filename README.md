@@ -1,12 +1,27 @@
-# J.A.R.V.I.S. — Holographic Windows Desktop AI Assistant
+<div align="center">
 
-A modular, ultra-low latency Python desktop voice assistant for Windows 11/10 featuring a futuristic cyan holographic PyQt6 (`QWebEngineView`) HUD dashboard, real-time Fish Audio PCM streaming (`fish-audio-sdk` into `sounddevice.RawOutputStream` + pre-cached `.wav` wake greetings + `edge-tts` `en-GB-RyanNeural` fallback), Smart Multi-Model Gemini routing (`gemini-3.5-flash-lite` primary, `gemini-3.6-flash` rate-limit fallback, `gemini-robotics-er-2-preview` for UI coordinate & 3D spatial tasks, plus optional Groq fallback), Blender 3D procedural `.blend` generation (`tools/blender_3d.py`), Windows Administrator elevation, Silent System Tray (`--minimized`) boot, and Two-Tier Safety confirmation.
+# 🤖 J.A.R.V.I.S. (Holographic Windows AI Assistant)
 
-## Live Demo
+**Ultra-Low Latency Python Voice Co-Pilot & Autonomous Desktop System with Holographic PyQt6 HUD and Multi-Model AI Routing**
+
+Built with **Python 3.13**, **PyQt6 / QWebEngineView**, **Groq Whisper & Qwen**, **Google Gemini Multi-Model Router**, **Fish Audio PCM**, **SQLite**, and **Blender 5.3** — provides Administrator-elevated desktop automation, a live telemetry Command Deck and Compact Floating Orb HUD, sub-5ms local command routing, multi-account IMAP/SMTP email management, procedural 3D `.blend` generation, ordered major-task execution, and two-tier safety confirmations.
+
+![Python](https://img.shields.io/badge/Python-3.11%2B-FF9900?style=for-the-badge&logo=python&logoColor=white)
+![Desktop GUI](https://img.shields.io/badge/Desktop%20GUI-PyQt6%20HUD-00A8E8?style=for-the-badge&logo=qt&logoColor=white)
+![AI Router](https://img.shields.io/badge/AI%20Router-Groq%20%2B%20Gemini-3B82F6?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Voice TTS](https://img.shields.io/badge/Voice%20TTS-Fish%20Audio%20PCM-00B37E?style=for-the-badge)
+
+Developed by [Sagar Sengupta](https://github.com/Sagarsen2003)
+
+</div>
+
+---
+
+## 🎬 Live Demo
 
 ![J.A.R.V.I.S. Holographic HUD Live Demo](docs/jarvis-demo.gif)
 
-## Live Screenshots
+## 📸 Live Screenshots
 
 | Full Command Deck (Standby & Telemetry) | Major Task Execution & Voice Waveform |
 | :---: | :---: |
@@ -16,7 +31,7 @@ A modular, ultra-low latency Python desktop voice assistant for Windows 11/10 fe
 | :---: | :---: |
 | ![J.A.R.V.I.S. Safety Confirmation](docs/hud-safety.png) | ![J.A.R.V.I.S. Compact Floating Orb](docs/hud-orb.png) |
 
-## Project Structure
+## 📁 Project Structure
 
 - [main.py](main.py) — Main orchestrator (`FastRouter` integration, `jarvis.log` millisecond latency logging, Admin elevation, `--minimized` System Tray, `--no-admin`, `--test-hud`)
 - [fast_router.py](fast_router.py) — Sub-5ms local command router (open/close apps, YouTube, volume/mute, brightness, screenshot/time/battery, sleep/wake) bypassing cloud LLM
@@ -33,7 +48,7 @@ A modular, ultra-low latency Python desktop voice assistant for Windows 11/10 fe
 - [task_profiles.py](task_profiles.py) & [task_engine.py](task_engine.py) — Major-task budgets, ordered plans, saved execution results, and progress tracking
 - [model_routing.py](model_routing.py) — Model pools and quota-aware cooldowns for the conversation/task planner
 
-## Run on Your Own Machine
+## 🚀 Run on Your Own Machine
 
 ### Prerequisites
 
@@ -107,7 +122,7 @@ Open `.env` and fill in your API keys:
   .\.venv\Scripts\python.exe -B tests\run_offline.py
   ```
 
-## How to Use J.A.R.V.I.S.
+## 🎙️ How to Use J.A.R.V.I.S.
 
 Once the HUD launches, you can speak directly (**Direct Voice** mode — no wake word needed) or type into the command deck input bar at the bottom:
 
